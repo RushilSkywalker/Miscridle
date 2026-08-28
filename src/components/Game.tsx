@@ -87,22 +87,24 @@ export function Game() {
       setChecking(false);
     }
   }
-  function resetGame() {
-    localStorage.removeItem(STORAGE_KEY);
-    setResults([]);
-    setCompleted(false);
-    setRevealedAnswer(null);
-    setGuessError(null);
-    requestAnimationFrame(() => document.querySelector<HTMLInputElement>("#miscrit-search")?.focus());
-  }
   return <main className="page-shell">
     <div className="mist mist-one" /><div className="mist mist-two" />
-    <header className="topbar"><div className="wordmark">MISCRI<span>DLE</span></div><div className="header-actions"><button className="reset-button" onClick={resetGame} title="Reset today's game" aria-label="Reset today's game"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" /></svg><span>Reset</span></button><HowToPlay /></div></header>
+    <header className="topbar"><div className="wordmark">MISCRI<span>DLE</span></div><div className="header-actions"><HowToPlay /></div></header>
     <section className="game-card">
       <div className="hero-copy"><p className="eyebrow"><span /> Daily challenge · #{getPuzzleNumber(date)} <span /></p><h1>Guess the <em>Miscrit</em></h1></div>
       {status === "loading" && <div className="state-card loading-state"><span className="loader" /><h2>Opening the field guide…</h2><p>Gathering today&apos;s Miscrits.</p></div>}
       {status === "error" && <div className="state-card error-state"><span aria-hidden="true">☁</span><h2>Couldn&apos;t reach Miscria.</h2><p>The Miscrit database isn&apos;t responding right now.</p><button className="primary-button" onClick={() => void load()}>Try again</button></div>}
-      {status === "ready" && <>{!completed ? <><GuessInput miscrits={miscrits} guessedIds={guessIds} disabled={checking} onGuess={(miscrit) => void submitGuess(miscrit)} />{guessError && <p className="guess-error" role="alert">{guessError}</p>}</> : <div className="victory" role="status"><div className="victory-mark" aria-hidden="true">✓</div><div><h2>Mystery solved</h2><p><strong>{guesses.length} {guesses.length === 1 ? "guess" : "guesses"}</strong></p></div><ShareResult results={results} date={date} /></div>}<div className="section-divider"><span>Your guesses</span><i /></div><GuessGrid guesses={guesses} results={results} />{completed && revealedAnswer && <MiscritReveal miscrit={revealedAnswer} />}</>}
+      {status === "ready" && <>
+        {!completed ? <>
+          <GuessInput miscrits={miscrits} guessedIds={guessIds} disabled={checking} onGuess={(miscrit) => void submitGuess(miscrit)} />
+          {guessError && <p className="guess-error" role="alert">{guessError}</p>}
+        </> : <>
+          <div className="victory" role="status"><div className="victory-mark" aria-hidden="true">✓</div><div><h2>Mystery solved</h2><p><strong>{guesses.length} {guesses.length === 1 ? "guess" : "guesses"}</strong></p></div><ShareResult results={results} date={date} /></div>
+          {revealedAnswer && <MiscritReveal miscrit={revealedAnswer} />}
+        </>}
+        <div className="section-divider"><span>Your guesses</span><i /></div>
+        <GuessGrid guesses={guesses} results={results} />
+      </>}
     </section>
     <DailyCountdown />
     <div className="creator-credit">
