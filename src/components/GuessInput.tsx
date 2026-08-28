@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { Miscrit } from "@/types/miscrit";
 import { formatElements } from "@/lib/miscrits";
+import { MiscritSprite } from "./MiscritSprite";
 
 type Props = { miscrits: Miscrit[]; guessedIds: number[]; disabled?: boolean; onGuess: (miscrit: Miscrit) => void };
 
@@ -11,6 +12,7 @@ export function GuessInput({ miscrits, guessedIds, disabled = false, onGuess }: 
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const optionRefs = useRef(new Map<number, HTMLLIElement>());
   const listId = useId();
   const normalizedQuery = query.trim().toLowerCase();
   const matchingFamilyIds = [
@@ -22,6 +24,13 @@ export function GuessInput({ miscrits, guessedIds, disabled = false, onGuess }: 
   const available = miscrits
     .filter((miscrit) => familyMatches.has(miscrit.familyId) && !guessedIds.includes(miscrit.id))
     .sort((a, b) => matchingFamilyIds.indexOf(a.familyId) - matchingFamilyIds.indexOf(b.familyId) || a.evolutionIndex - b.evolutionIndex);
+  const activeItemId = available[active]?.id;
+
+  useEffect(() => {
+    if (open && activeItemId !== undefined) {
+      optionRefs.current.get(activeItemId)?.scrollIntoView({ block: "nearest" });
+    }
+  }, [activeItemId, open]);
 
   function choose(item: Miscrit) {
     if (disabled) return;
@@ -56,7 +65,6 @@ export function GuessInput({ miscrits, guessedIds, disabled = false, onGuess }: 
             if (event.key === "Escape") setOpen(false);
           }}
         />
-        <span className="key-hint" aria-hidden="true">⌘ K</span>
       </div>
       {open && query.trim() && (
         <ul id={listId} role="listbox" className="suggestions">
@@ -64,13 +72,17 @@ export function GuessInput({ miscrits, guessedIds, disabled = false, onGuess }: 
             <li
               id={`${listId}-${miscrit.id}`}
               key={miscrit.id}
+              ref={(node) => {
+                if (node) optionRefs.current.set(miscrit.id, node);
+                else optionRefs.current.delete(miscrit.id);
+              }}
               role="option"
               aria-selected={index === active}
               className={index === active ? "active" : ""}
               onMouseDown={(event) => { event.preventDefault(); choose(miscrit); }}
               onMouseEnter={() => setActive(index)}
             >
-              <span className={`element-orb element-${miscrit.elements[0].toLowerCase()}`} aria-hidden="true">✦</span>
+              <span className="suggestion-sprite"><MiscritSprite name={miscrit.name} /></span>
               <span><strong>{miscrit.name}</strong><small>Stage {miscrit.evolutionIndex + 1} of {miscrit.evolutionNames.length} · {formatElements(miscrit.elements)} · {miscrit.rarity}</small></span>
               <span aria-hidden="true">↵</span>
             </li>

@@ -14,9 +14,13 @@ export function HowToPlay() {
         <div className="dialog-gem" aria-hidden="true">✦</div>
         <p className="eyebrow">Field guide</p>
         <h2>How to play</h2>
-        <p>Guess today&apos;s mystery Miscrit. Every attempt reveals whether its Type, Location and Rarity match the answer.</p>
-        <div className="legend"><span className="legend-match">✓ Match</span><span className="legend-miss">× Not a match</span></div>
-        <p>Use each clue to narrow the search. A new Miscrit appears every day at midnight UTC.</p>
+        <p>Guess today&apos;s mystery Miscrit. Every attempt compares its Type, Location, Rarity and Evolution with the answer.</p>
+        <div className="legend">
+          <span className="legend-match">✓ Match</span>
+          <span className="legend-partial">≈ Partial match</span>
+          <span className="legend-miss">× Not a match</span>
+        </div>
+        <p>Yellow means the Miscrit is from the same evolution family, or at least one Type or Location is shared. Use each clue to narrow the search. A new Miscrit appears every day at midnight UTC.</p>
         <button className="primary-button" onClick={() => setOpen(false)}>Begin the hunt</button>
       </dialog>
     </>

@@ -21,7 +21,7 @@ export function GuessGrid({ guesses, results }: { guesses: Miscrit[]; results: G
           const result = results.find((candidate) => candidate.guessId === guess.id)?.comparison;
           if (!result) return null;
           const cells = [
-            { label: "Miscrit", value: guess.name, state: result.name ? "match" : "miss" },
+            { label: "Miscrit", value: guess.name, state: result.name ? "match" : result.sameFamily ? "partial" : "miss" },
             { label: "Type", value: formatElements(guess.elements), state: result.element },
             { label: "Location", value: guess.locations.length ? guess.locations.join(", ") : "Unknown", state: result.location },
             { label: "Rarity", value: guess.rarity, state: result.rarity ? "match" : "miss" },
@@ -33,8 +33,8 @@ export function GuessGrid({ guesses, results }: { guesses: Miscrit[]; results: G
                 <div className={`guess-cell ${cell.state} ${cell.label === "Miscrit" ? "miscrit-cell" : ""}`} key={cell.label}>
                   <span className="mobile-label">{cell.label}</span>
                   {cell.label === "Miscrit" ? <span className="miscrit-content"><MiscritSprite name={guess.name} /><span className="cell-value">{cell.value}</span></span> : <span className="cell-value">{cell.value}</span>}
-                  <span className="status-icon" aria-hidden="true">{cell.state === "match" ? "✓" : cell.state === "partial" ? "≈" : "×"}</span>
-                  <span className="sr-only">{cell.state === "match" ? "Exact match" : cell.state === "partial" ? `Partial match: ${cell.label === "Type" ? "one type" : "at least one location"} is shared` : "Does not match"}</span>
+                  {cell.state !== "miss" && <span className="status-icon" aria-hidden="true">{cell.state === "match" ? "✓" : "≈"}</span>}
+                  <span className="sr-only">{cell.state === "match" ? "Exact match" : cell.state === "partial" ? `Partial match: ${cell.label === "Miscrit" ? "this Miscrit is from the same evolution family" : cell.label === "Type" ? "one type is shared" : "at least one location is shared"}` : "Does not match"}</span>
                 </div>
               ))}
             </div>

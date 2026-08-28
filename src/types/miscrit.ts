@@ -23,6 +23,7 @@ export type Miscrit = {
 
 export type Comparison = {
   name: boolean;
+  sameFamily: boolean;
   element: "match" | "partial" | "miss";
   location: "match" | "partial" | "miss";
   rarity: boolean;

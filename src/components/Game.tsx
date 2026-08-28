@@ -9,6 +9,7 @@ import { GuessGrid } from "./GuessGrid";
 import { HowToPlay } from "./HowToPlay";
 import { ShareResult } from "./ShareResult";
 import { MiscritReveal } from "./MiscritReveal";
+import { DailyCountdown } from "./DailyCountdown";
 
 export function Game() {
   const [miscrits, setMiscrits] = useState<Miscrit[]>([]);
@@ -103,5 +104,10 @@ export function Game() {
       {status === "error" && <div className="state-card error-state"><span aria-hidden="true">☁</span><h2>Couldn&apos;t reach Miscria.</h2><p>The Miscrit database isn&apos;t responding right now.</p><button className="primary-button" onClick={() => void load()}>Try again</button></div>}
       {status === "ready" && <>{!completed ? <><GuessInput miscrits={miscrits} guessedIds={guessIds} disabled={checking} onGuess={(miscrit) => void submitGuess(miscrit)} />{guessError && <p className="guess-error" role="alert">{guessError}</p>}</> : <div className="victory" role="status"><div className="victory-mark" aria-hidden="true">✓</div><div><h2>Mystery solved</h2><p><strong>{guesses.length} {guesses.length === 1 ? "guess" : "guesses"}</strong></p></div><ShareResult results={results} date={date} /></div>}<div className="section-divider"><span>Your guesses</span><i /></div><GuessGrid guesses={guesses} results={results} />{completed && revealedAnswer && <MiscritReveal miscrit={revealedAnswer} />}</>}
     </section>
+    <DailyCountdown />
+    <div className="creator-credit">
+      <span>Built by</span>
+      <a href="https://github.com/RushilSkywalker" target="_blank" rel="noopener noreferrer">Rushil Raj</a>
+    </div>
   </main>;
 }
