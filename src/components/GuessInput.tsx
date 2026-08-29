@@ -37,7 +37,6 @@ export function GuessInput({ miscrits, guessedIds, disabled = false, onGuess }: 
     onGuess(item);
     setQuery("");
     setOpen(false);
-    requestAnimationFrame(() => inputRef.current?.focus());
   }
 
   return (
@@ -52,8 +51,8 @@ export function GuessInput({ miscrits, guessedIds, disabled = false, onGuess }: 
           aria-expanded={open && available.length > 0}
           aria-controls={listId}
           aria-activedescendant={open && available[active] ? `${listId}-${available[active].id}` : undefined}
+          aria-busy={disabled || undefined}
           autoComplete="off"
-          disabled={disabled}
           value={query}
           placeholder="Search for a Miscrit..."
           onFocus={() => setOpen(true)}

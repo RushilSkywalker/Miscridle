@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getGameDate, getPuzzleNumber } from "@/lib/gameDate";
 import { parseGameState, serializeGameState, STORAGE_KEY } from "@/lib/game";
 import type { GuessResult, Miscrit } from "@/types/miscrit";
@@ -11,16 +11,24 @@ import { ShareResult } from "./ShareResult";
 import { MiscritReveal } from "./MiscritReveal";
 import { DailyCountdown } from "./DailyCountdown";
 
+const WINNING_GUESS_REVEAL_MS = 2050;
+
 export function Game() {
   const [miscrits, setMiscrits] = useState<Miscrit[]>([]);
   const [results, setResults] = useState<GuessResult[]>([]);
   const [revealedAnswer, setRevealedAnswer] = useState<Miscrit | null>(null);
+  const [showRevealCard, setShowRevealCard] = useState(false);
   const [completed, setCompleted] = useState(false);
   const [checking, setChecking] = useState(false);
   const [guessError, setGuessError] = useState<string | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const revealTimer = useRef<number | null>(null);
   const date = getGameDate();
   const load = useCallback(async () => {
+    if (revealTimer.current !== null) {
+      window.clearTimeout(revealTimer.current);
+      revealTimer.current = null;
+    }
     setStatus("loading");
     try {
       const response = await fetch("/api/miscrits", { cache: "no-store" });
@@ -33,11 +41,13 @@ export function Game() {
         setResults(saved.results.filter((result) => data.some((item) => item.id === result.guessId)));
         setCompleted(saved.completed);
         setRevealedAnswer(saved.revealedAnswer ?? null);
+        setShowRevealCard(saved.completed && Boolean(saved.revealedAnswer));
       } else {
         localStorage.removeItem(STORAGE_KEY);
         setResults([]);
         setCompleted(false);
         setRevealedAnswer(null);
+        setShowRevealCard(false);
       }
       setGuessError(null);
       setStatus("ready");
@@ -47,6 +57,9 @@ export function Game() {
     const timer = window.setTimeout(() => void load(), 0);
     return () => window.clearTimeout(timer);
   }, [load]);
+  useEffect(() => () => {
+    if (revealTimer.current !== null) window.clearTimeout(revealTimer.current);
+  }, []);
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => { if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); document.querySelector<HTMLInputElement>("#miscrit-search")?.focus(); } };
     window.addEventListener("keydown", shortcut); return () => window.removeEventListener("keydown", shortcut);
@@ -75,6 +88,18 @@ export function Game() {
       setResults(nextResults);
       setCompleted(won);
       setRevealedAnswer(answer ?? null);
+      if (revealTimer.current !== null) window.clearTimeout(revealTimer.current);
+      if (won) {
+        setShowRevealCard(false);
+        const revealDelay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : WINNING_GUESS_REVEAL_MS;
+        revealTimer.current = window.setTimeout(() => {
+          setShowRevealCard(true);
+          revealTimer.current = null;
+        }, revealDelay);
+      } else {
+        setShowRevealCard(false);
+        revealTimer.current = null;
+      }
       localStorage.setItem(STORAGE_KEY, serializeGameState({
         date,
         results: nextResults,
@@ -100,7 +125,7 @@ export function Game() {
           {guessError && <p className="guess-error" role="alert">{guessError}</p>}
         </> : <>
           <div className="victory" role="status"><div className="victory-mark" aria-hidden="true">✓</div><div><h2>Mystery solved</h2><p><strong>{guesses.length} {guesses.length === 1 ? "guess" : "guesses"}</strong></p></div><ShareResult results={results} date={date} /></div>
-          {revealedAnswer && <MiscritReveal miscrit={revealedAnswer} />}
+          {revealedAnswer && showRevealCard && <MiscritReveal miscrit={revealedAnswer} />}
         </>}
         <div className="section-divider"><span>Your guesses</span><i /></div>
         <GuessGrid guesses={guesses} results={results} />
