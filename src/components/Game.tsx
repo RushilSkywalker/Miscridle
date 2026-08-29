@@ -20,6 +20,7 @@ export function Game() {
   const [revealedAnswer, setRevealedAnswer] = useState<Miscrit | null>(null);
   const [showRevealCard, setShowRevealCard] = useState(false);
   const [showWinModal, setShowWinModal] = useState(false);
+  const [showVictoryCard, setShowVictoryCard] = useState(false);
   const [completed, setCompleted] = useState(false);
   const [checking, setChecking] = useState(false);
   const [guessError, setGuessError] = useState<string | null>(null);
@@ -46,6 +47,7 @@ export function Game() {
         setRevealedAnswer(saved.revealedAnswer ?? null);
         setShowRevealCard(saved.completed && Boolean(saved.revealedAnswer));
         setShowWinModal(false);
+        setShowVictoryCard(saved.completed);
       } else {
         localStorage.removeItem(STORAGE_KEY);
         setResults([]);
@@ -53,6 +55,7 @@ export function Game() {
         setRevealedAnswer(null);
         setShowRevealCard(false);
         setShowWinModal(false);
+        setShowVictoryCard(false);
       }
       setGuessError(null);
       setStatus("ready");
@@ -97,6 +100,7 @@ export function Game() {
       if (won) {
         setShowRevealCard(false);
         setShowWinModal(false);
+        setShowVictoryCard(false);
         const revealDelay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : WINNING_GUESS_REVEAL_MS;
         revealTimer.current = window.setTimeout(() => {
           setShowRevealCard(true);
@@ -106,6 +110,7 @@ export function Game() {
       } else {
         setShowRevealCard(false);
         setShowWinModal(false);
+        setShowVictoryCard(false);
         revealTimer.current = null;
       }
       localStorage.setItem(STORAGE_KEY, serializeGameState({
@@ -132,14 +137,14 @@ export function Game() {
           <GuessInput miscrits={miscrits} guessedIds={guessIds} disabled={checking} onGuess={(miscrit) => void submitGuess(miscrit)} />
           {guessError && <p className="guess-error" role="alert">{guessError}</p>}
         </> : <>
-          <div className="victory" role="status"><div className="victory-mark" aria-hidden="true">✓</div><div><h2>Mystery solved</h2><p><strong>{guesses.length} {guesses.length === 1 ? "guess" : "guesses"}</strong></p></div><ShareResult puzzleNumber={puzzleNumber} guessCount={guesses.length} /></div>
+          {showVictoryCard && <div className="victory" role="status"><div className="victory-mark" aria-hidden="true">✓</div><div><h2>Mystery solved</h2><p><strong>{guesses.length} {guesses.length === 1 ? "guess" : "guesses"}</strong></p></div><ShareResult puzzleNumber={puzzleNumber} guessCount={guesses.length} /></div>}
           {revealedAnswer && showRevealCard && <MiscritReveal miscrit={revealedAnswer} />}
         </>}
         <div className="section-divider"><span>Your guesses</span><i /></div>
         <GuessGrid guesses={guesses} results={results} />
       </>}
     </section>
-    {revealedAnswer && showWinModal && <WinResultModal miscrit={revealedAnswer} puzzleNumber={puzzleNumber} guessCount={guesses.length} onClose={() => setShowWinModal(false)} />}
+    {revealedAnswer && showWinModal && <WinResultModal miscrit={revealedAnswer} puzzleNumber={puzzleNumber} guessCount={guesses.length} onClose={() => { setShowWinModal(false); setShowVictoryCard(true); }} />}
     <DailyCountdown />
     <div className="creator-credit">
       <span>Built by</span>
