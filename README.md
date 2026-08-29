@@ -16,6 +16,16 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Google Analytics
+
+Create a Google Analytics 4 web data stream, then set its measurement ID as:
+
+```bash
+NEXT_PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX
+```
+
+For Vercel, add this under **Project Settings → Environment Variables** for Production, Preview, and Development, then redeploy. Analytics remains disabled when the variable is not set. The integration records page views and a custom `ui_click` event for button and link interactions.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

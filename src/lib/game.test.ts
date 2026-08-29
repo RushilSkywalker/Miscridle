@@ -59,6 +59,6 @@ describe("persistence", () => {
 
 describe("result sharing", () => {
   it("formats the guess count and site link on separate lines", () => {
-    expect(getResultShareText(3, 4)).toBe("Miscridle #3\n\nGuesses: 4\n\nhttps://miscridle.vercel.app");
+    expect(getResultShareText(3, 4)).toBe("Miscridle #3\n\nGuesses: 4\n\nhttps://miscridle.xyz");
   });
 });
