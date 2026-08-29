@@ -1,22 +1,31 @@
 "use client";
 
-import { useState } from "react";
-import { resultEmoji } from "@/lib/game";
-import { getPuzzleNumber } from "@/lib/gameDate";
-import type { GuessResult } from "@/types/miscrit";
+import { useEffect, useRef, useState } from "react";
+import { getResultShareText } from "@/lib/share";
 
-export function ShareResult({ results, date }: { results: GuessResult[]; date: string }) {
+export function ShareResult({ puzzleNumber, guessCount }: { puzzleNumber: number; guessCount: number }) {
   const [copied, setCopied] = useState(false);
-  const text = `Miscridle #${getPuzzleNumber(date)} ${results.length}/∞\n\n${results.map((result) => resultEmoji(result.comparison)).join("\n")}`;
-  async function share() {
+  const [copyFailed, setCopyFailed] = useState(false);
+  const copiedTimer = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (copiedTimer.current !== null) window.clearTimeout(copiedTimer.current);
+  }, []);
+
+  async function copyResult() {
     try {
-      if (navigator.share) await navigator.share({ title: "Miscridle", text });
-      else { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1800); }
-    } catch (error) {
-      if ((error as DOMException).name !== "AbortError") {
-        await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1800);
-      }
+      await navigator.clipboard.writeText(getResultShareText(puzzleNumber, guessCount));
+      setCopyFailed(false);
+      setCopied(true);
+      if (copiedTimer.current !== null) window.clearTimeout(copiedTimer.current);
+      copiedTimer.current = window.setTimeout(() => {
+        setCopied(false);
+        copiedTimer.current = null;
+      }, 1800);
+    } catch {
+      setCopied(false);
+      setCopyFailed(true);
     }
   }
-  return <button className="share-button" onClick={share}><span aria-hidden="true">↗</span>{copied ? "Copied!" : "Share result"}</button>;
+  return <button className="share-button" onClick={() => void copyResult()}><span aria-hidden="true">↗</span>{copied ? "Copied!" : copyFailed ? "Try again" : "Share result"}</button>;
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { compareGuess, parseGameState } from "./game";
+import { getResultShareText } from "./share";
 import type { Miscrit } from "@/types/miscrit";
 
 const stats: Miscrit["stats"] = { health: "Weak", speed: "Weak", elementalAttack: "Weak", elementalDefense: "Weak", physicalAttack: "Weak", physicalDefense: "Weak" };
@@ -53,5 +54,11 @@ describe("persistence", () => {
       results: [{ guessId: 20, comparison: { name: false, sameFamily: false, element: "miss", location: "partial", rarity: false, evolution: true } }],
       completed: false,
     });
+  });
+});
+
+describe("result sharing", () => {
+  it("formats the guess count and site link on separate lines", () => {
+    expect(getResultShareText(3, 4)).toBe("Miscridle #3\n\nGuesses: 4\n\nhttps://miscridle.vercel.app");
   });
 });
