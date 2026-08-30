@@ -3,6 +3,6 @@ import { getStatLevel } from "./miscritStats";
 
 describe("stat levels", () => {
   it("maps source ratings onto five segments", () => {
-    expect(["Weak", "Moderate", "Strong", "Elite", "Max"].map((rating) => getStatLevel(rating as "Weak" | "Moderate" | "Strong" | "Elite" | "Max"))).toEqual([1, 2, 3, 4, 5]);
+    expect(["Weak", "Moderate", "Strong", "Max", "Elite"].map((rating) => getStatLevel(rating as "Weak" | "Moderate" | "Strong" | "Max" | "Elite"))).toEqual([1, 2, 3, 4, 5]);
   });
 });

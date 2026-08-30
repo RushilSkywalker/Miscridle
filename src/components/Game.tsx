@@ -21,8 +21,8 @@ export function Game({ mode = "classic" }: { mode?: "classic" | "unblur" }) {
   const [results, setResults] = useState<GuessResult[]>([]);
   const [revealedAnswer, setRevealedAnswer] = useState<Miscrit | null>(null);
   const [showRevealCard, setShowRevealCard] = useState(false);
-  const [showSolvedSummary, setShowSolvedSummary] = useState(false);
   const [showWinModal, setShowWinModal] = useState(false);
+  const [showVictoryCard, setShowVictoryCard] = useState(false);
   const [completed, setCompleted] = useState(false);
   const [checking, setChecking] = useState(false);
   const [guessError, setGuessError] = useState<string | null>(null);
@@ -51,16 +51,16 @@ export function Game({ mode = "classic" }: { mode?: "classic" | "unblur" }) {
         setCompleted(saved.completed);
         setRevealedAnswer(saved.revealedAnswer ?? null);
         setShowRevealCard(saved.completed && Boolean(saved.revealedAnswer));
-        setShowSolvedSummary(saved.completed);
         setShowWinModal(false);
+        setShowVictoryCard(saved.completed);
       } else {
         localStorage.removeItem(storageKey);
         setResults([]);
         setCompleted(false);
         setRevealedAnswer(null);
         setShowRevealCard(false);
-        setShowSolvedSummary(false);
         setShowWinModal(false);
+        setShowVictoryCard(false);
       }
       setGuessError(null);
       setStatus("ready");
@@ -104,8 +104,8 @@ export function Game({ mode = "classic" }: { mode?: "classic" | "unblur" }) {
       if (revealTimer.current !== null) window.clearTimeout(revealTimer.current);
       if (won) {
         setShowRevealCard(false);
-        setShowSolvedSummary(false);
         setShowWinModal(false);
+        setShowVictoryCard(false);
         if (mode === "classic") {
           const revealDelay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : WINNING_GUESS_REVEAL_MS;
           revealTimer.current = window.setTimeout(() => {
@@ -117,8 +117,8 @@ export function Game({ mode = "classic" }: { mode?: "classic" | "unblur" }) {
         }
       } else {
         setShowRevealCard(false);
-        setShowSolvedSummary(false);
         setShowWinModal(false);
+        setShowVictoryCard(false);
         revealTimer.current = null;
       }
       localStorage.setItem(storageKey, serializeGameState({
@@ -141,7 +141,7 @@ export function Game({ mode = "classic" }: { mode?: "classic" | "unblur" }) {
       {status === "loading" && <div className="state-card loading-state"><span className="loader" /><h2>Opening the field guide…</h2><p>Gathering today&apos;s Miscrits.</p></div>}
       {status === "error" && <div className="state-card error-state"><span aria-hidden="true">☁</span><h2>Couldn&apos;t reach Miscria.</h2><p>The Miscrit database isn&apos;t responding right now.</p><button className="primary-button" onClick={() => void load()}>Try again</button></div>}
       {status === "ready" && <>
-        {mode === "unblur" && !showWinModal && !showSolvedSummary && (
+        {mode === "unblur" && !showWinModal && !showVictoryCard && (
           <UnblurPuzzle
             guessCount={results.length - (completed ? 1 : 0)}
             puzzleNumber={puzzleNumber}
@@ -152,7 +152,7 @@ export function Game({ mode = "classic" }: { mode?: "classic" | "unblur" }) {
         {!completed ? <>
           <GuessInput miscrits={miscrits} guessedIds={guessIds} disabled={checking} onGuess={(miscrit) => void submitGuess(miscrit)} />
           {guessError && <p className="guess-error" role="alert">{guessError}</p>}
-        </> : showSolvedSummary ? <>
+        </> : showVictoryCard ? <>
           <div className="victory" role="status"><div className="victory-mark" aria-hidden="true">✓</div><div><h2>Mystery solved</h2><p><strong>{guesses.length} {guesses.length === 1 ? "guess" : "guesses"}</strong></p></div><ShareResult puzzleNumber={puzzleNumber} guessCount={guesses.length} /></div>
           {revealedAnswer && showRevealCard && <MiscritReveal miscrit={revealedAnswer} />}
         </> : null}
@@ -160,7 +160,7 @@ export function Game({ mode = "classic" }: { mode?: "classic" | "unblur" }) {
         <GuessGrid guesses={guesses} results={results} nameOnly={mode === "unblur"} />
       </>}
     </section>
-    {revealedAnswer && showWinModal && <WinResultModal miscrit={revealedAnswer} puzzleNumber={puzzleNumber} guessCount={guesses.length} onClose={() => { setShowWinModal(false); setShowSolvedSummary(true); setShowRevealCard(true); }} />}
+    {revealedAnswer && showWinModal && <WinResultModal miscrit={revealedAnswer} puzzleNumber={puzzleNumber} guessCount={guesses.length} onClose={() => { setShowWinModal(false); setShowVictoryCard(true); setShowRevealCard(true); }} />}
     <DailyCountdown />
     <div className="creator-credit">
       <span>Built by</span>
