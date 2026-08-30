@@ -5,8 +5,8 @@ export const STAT_LEVELS: Readonly<Record<StatRating, number>> = {
   Weak: 1,
   Moderate: 2,
   Strong: 3,
-  Elite: 4,
-  Max: 5,
+  Max: 4,
+  Elite: 5,
 };
 
 export function getStatLevel(rating: StatRating): number {
