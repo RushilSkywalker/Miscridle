@@ -1,6 +1,6 @@
 import "server-only";
 
-import { selectDailyMiscrit } from "@/lib/dailySelection";
+import { selectAlternateDailyMiscrit, selectDailyMiscrit } from "@/lib/dailySelection";
 import type { Miscrit } from "@/types/miscrit";
 
 /** Curated puzzles stay server-only so their names never enter a browser bundle. */
@@ -15,4 +15,10 @@ export function getDailyAnswer(miscrits: Miscrit[], date: string): Miscrit {
     if (override) return override;
   }
   return selectDailyMiscrit(miscrits, date);
+}
+
+/** Selects a second daily puzzle while guaranteeing it differs from Classic. */
+export function getUnblurDailyAnswer(miscrits: Miscrit[], date: string): Miscrit {
+  const classicAnswer = getDailyAnswer(miscrits, date);
+  return selectAlternateDailyMiscrit(miscrits, date, classicAnswer.id);
 }
