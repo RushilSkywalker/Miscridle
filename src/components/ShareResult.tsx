@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { getResultShareText } from "@/lib/share";
-
-export function ShareResult({ puzzleNumber, guessCount }: { puzzleNumber: number; guessCount: number }) {
+export function ShareResult({ shareText }: { shareText: string }) {
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
   const copiedTimer = useRef<number | null>(null);
@@ -14,7 +12,7 @@ export function ShareResult({ puzzleNumber, guessCount }: { puzzleNumber: number
 
   async function copyResult() {
     try {
-      await navigator.clipboard.writeText(getResultShareText(puzzleNumber, guessCount));
+      await navigator.clipboard.writeText(shareText);
       setCopyFailed(false);
       setCopied(true);
       if (copiedTimer.current !== null) window.clearTimeout(copiedTimer.current);

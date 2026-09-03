@@ -3,16 +3,14 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { getMiscritBackImageUrl } from "@/lib/miscritImages";
-import { getResultShareText } from "@/lib/share";
 import type { Miscrit } from "@/types/miscrit";
 
-export function WinResultModal({ miscrit, puzzleNumber, guessCount, onClose }: { miscrit: Miscrit; puzzleNumber: number; guessCount: number; onClose: () => void }) {
+export function WinResultModal({ miscrit, guessCount, shareText, onClose }: { miscrit: Miscrit; guessCount: number; shareText: string; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const copiedTimer = useRef<number | null>(null);
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
-  const shareText = getResultShareText(puzzleNumber, guessCount);
 
   useEffect(() => {
     dialog.current?.showModal();

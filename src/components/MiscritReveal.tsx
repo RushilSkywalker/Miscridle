@@ -30,7 +30,7 @@ function StatBar({ label, rating, color }: { label: string; rating: StatRating; 
   );
 }
 
-export function MiscritReveal({ miscrit }: { miscrit: Miscrit }) {
+export function MiscritReveal({ miscrit, unlimited = false }: { miscrit: Miscrit; unlimited?: boolean }) {
   const [imageFailed, setImageFailed] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const contentId = useId();
@@ -46,7 +46,7 @@ export function MiscritReveal({ miscrit }: { miscrit: Miscrit }) {
       <div id={contentId} className="profile-collapse" aria-hidden={collapsed}>
         <div className="profile-card-content">
           <div className="reveal-portrait">
-            <p className="reveal-kicker">Today&apos;s Miscrit</p>
+            <p className="reveal-kicker">{unlimited ? "Mystery Miscrit" : "Today's Miscrit"}</p>
             <h2 id="revealed-miscrit-name">{miscrit.name}</h2>
             <p className="reveal-meta">{formatElements(miscrit.elements)} · {miscrit.rarity} · Stage {miscrit.evolutionIndex + 1}</p>
             <div className="back-sprite">

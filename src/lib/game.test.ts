@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { compareGuess, parseGameState } from "./game";
-import { getResultShareText } from "./share";
+import { getResultShareText, getUnlimitedResultShareText } from "./share";
 import type { Miscrit } from "@/types/miscrit";
 
 const stats: Miscrit["stats"] = { health: "Weak", speed: "Weak", elementalAttack: "Weak", elementalDefense: "Weak", physicalAttack: "Weak", physicalDefense: "Weak" };
@@ -60,5 +60,8 @@ describe("persistence", () => {
 describe("result sharing", () => {
   it("formats the guess count and site link on separate lines", () => {
     expect(getResultShareText(3, 4)).toBe("Miscridle #3\n\nGuesses: 4\n\nhttps://miscridle.xyz");
+  });
+  it("labels unlimited results without a daily challenge number", () => {
+    expect(getUnlimitedResultShareText(7)).toBe("Miscridle Unlimited\n\nGuesses: 7\n\nhttps://miscridle.xyz");
   });
 });

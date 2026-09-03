@@ -11,12 +11,16 @@ const FINISHED_HOLD_MS = 500;
 
 export function UnblurPuzzle({
   guessCount,
-  puzzleNumber,
+  puzzleKey,
+  imageEndpoint = "/api/unblur/image",
+  imageQuery,
   finishing = false,
   onRevealComplete,
 }: {
   guessCount: number;
-  puzzleNumber: number;
+  puzzleKey: string | number;
+  imageEndpoint?: string;
+  imageQuery?: string;
   finishing?: boolean;
   onRevealComplete?: () => void;
 }) {
@@ -32,6 +36,7 @@ export function UnblurPuzzle({
   const visiblePixelStages = fullyRevealed
     ? [PIXEL_SIZES.length - 1]
     : stage === 0 ? [0] : [stage - 1, stage];
+  const imageUrl = (imageStage: number) => `${imageEndpoint}?stage=${imageStage}${imageQuery ? `&${imageQuery}` : ""}`;
 
   useEffect(() => {
     if (!finishing) return;
@@ -83,8 +88,8 @@ export function UnblurPuzzle({
           {visiblePixelStages.map((pixelStage) => (
             <Image
               className={`unblur-layer ${pixelStage === stage ? "is-current" : "is-past"}`}
-              key={`${puzzleNumber}-${pixelStage}`}
-              src={`/api/unblur/image?stage=${pixelStage}&puzzle=${puzzleNumber}`}
+              key={`${puzzleKey}-${pixelStage}`}
+              src={imageUrl(pixelStage)}
               alt={pixelStage === stage && !fullyRevealed ? `Pixelated mystery Miscrit, reveal level ${stage + 1} of ${PIXEL_SIZES.length}` : ""}
               aria-hidden={pixelStage === stage && !fullyRevealed ? undefined : true}
               width={PIXEL_SIZES[pixelStage]}
@@ -97,7 +102,7 @@ export function UnblurPuzzle({
           {fullyRevealed && (
             <Image
               className="unblur-full-image"
-              src={`/api/unblur/image?stage=${FULL_REVEAL_STAGE}&puzzle=${puzzleNumber}`}
+              src={imageUrl(FULL_REVEAL_STAGE)}
               alt="Fully revealed mystery Miscrit"
               width={size}
               height={size}

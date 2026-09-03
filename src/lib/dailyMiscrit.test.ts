@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { selectAlternateDailyMiscrit, selectDailyMiscrit } from "./dailySelection";
 import { getGameDate, getPuzzleNumber } from "./gameDate";
+import { selectUnlimitedFromSeed } from "./unlimitedSelection";
 import type { Miscrit } from "@/types/miscrit";
 
 const stats: Miscrit["stats"] = { health: "Weak", speed: "Weak", elementalAttack: "Weak", elementalDefense: "Weak", physicalAttack: "Weak", physicalDefense: "Weak" };
@@ -29,5 +30,19 @@ describe("daily selection", () => {
     expect(getPuzzleNumber("2026-08-27")).toBe(1);
     expect(getPuzzleNumber("2026-08-28")).toBe(2);
     expect(getPuzzleNumber("2026-09-05")).toBe(10);
+  });
+  it("keeps unlimited selections outside the excluded daily answers", () => {
+    const excluded = new Set([1, 2]);
+    const selected = selectUnlimitedFromSeed(data, "classic", "8c8bdf3e-e57c-4fa2-a754-673b8aec52d2", 0, excluded);
+    expect(excluded.has(selected.id)).toBe(false);
+    expect(selectUnlimitedFromSeed([...data].reverse(), "classic", "8c8bdf3e-e57c-4fa2-a754-673b8aec52d2", 0, excluded)).toEqual(selected);
+  });
+  it("never repeats on consecutive rounds and continues excluding daily answers", () => {
+    const dailyIds = new Set([1, 2]);
+    const series = "86de1930-e85c-4229-aec4-697fc149673b";
+    const previous = selectUnlimitedFromSeed(data, "unblur", series, 3, dailyIds);
+    const next = selectUnlimitedFromSeed(data, "unblur", series, 4, dailyIds);
+    expect(next.id).not.toBe(previous.id);
+    expect(dailyIds.has(next.id)).toBe(false);
   });
 });
