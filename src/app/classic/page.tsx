@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function ClassicPage() {
-  return <Game />;
+  return <Game key="classic" />;
 }

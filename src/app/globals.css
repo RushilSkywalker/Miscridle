@@ -156,7 +156,7 @@ button { cursor:pointer; }
 
 .dashboard-shell { position:relative;display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:58px 20px 86px;overflow:hidden; }
 .dashboard-shell:before { content:"";position:fixed;inset:0;pointer-events:none;opacity:.15;background-image:linear-gradient(90deg,rgba(20,77,60,.11) 1px,transparent 1px),linear-gradient(rgba(20,77,60,.11) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(circle at center,black,transparent 76%); }
-.dashboard-content { position:relative;z-index:1;width:min(720px,100%); }
+.dashboard-content { position:relative;z-index:1;width:min(720px,100%);transform:translateY(-95px); }
 .dashboard-hero { margin-bottom:34px;text-align:center; }
 .dashboard-kicker { margin:0 0 8px;color:#a17b34;font-size:10px;font-weight:850;letter-spacing:2.2px;text-transform:uppercase; }
 .dashboard-hero h1 { margin:0;color:#154f48;font-family:Georgia,"Times New Roman",serif;font-size:clamp(51px,9vw,76px);font-weight:900;line-height:1;letter-spacing:5px; }

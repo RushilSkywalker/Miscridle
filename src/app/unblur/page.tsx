@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function UnblurPage() {
-  return <Game mode="unblur" />;
+  return <Game key="unblur" mode="unblur" />;
 }
