@@ -1,6 +1,7 @@
 import type { Comparison, Miscrit, PersistedGame } from "@/types/miscrit";
 
 export const STORAGE_KEY = "miscridle:daily:v3";
+export const UNBLUR_STORAGE_KEY = "miscridle:unblur:daily:v1";
 
 export function compareGuess(guess: Miscrit, answer: Miscrit): Comparison {
   const sharedElement = guess.elements.some((element) => answer.elements.includes(element));

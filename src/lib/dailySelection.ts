@@ -14,3 +14,11 @@ export function selectDailyMiscrit(miscrits: Miscrit[], date: string): Miscrit {
   const ordered = [...miscrits].sort((a, b) => a.id - b.id);
   return ordered[hashDate(date) % ordered.length];
 }
+
+export function selectAlternateDailyMiscrit(miscrits: Miscrit[], date: string, excludedId: number): Miscrit {
+  const ordered = [...miscrits]
+    .filter((miscrit) => miscrit.id !== excludedId)
+    .sort((a, b) => a.id - b.id);
+  if (!ordered.length) throw new Error("Cannot select an alternate Miscrit");
+  return ordered[hashDate(`unblur:${date}`) % ordered.length];
+}
