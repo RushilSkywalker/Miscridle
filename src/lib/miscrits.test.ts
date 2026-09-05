@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeMiscrit, normalizeMiscritFamily, normalizeMiscrits, parseElements } from "./miscrits";
+import { normalizeMiscrit, normalizeMiscritFamily, normalizeMiscrits, parseElements, searchMiscrits } from "./miscrits";
 
 const unknownStats = { health: "Unknown", speed: "Unknown", elementalAttack: "Unknown", elementalDefense: "Unknown", physicalAttack: "Unknown", physicalDefense: "Unknown" } as const;
 
@@ -32,5 +32,16 @@ describe("Miscrit normalization", () => {
   });
   it("drops invalid entries without dropping valid ones", () => {
     expect(normalizeMiscrits([{ id: "bad" }, { id: 3, element: "Nature", names: ["Bloom"], rarity: "Common", locations: {} }])).toHaveLength(1);
+  });
+  it("prioritizes an exact evolution name over earlier partial family matches", () => {
+    const families = [
+      { id: 1, element: "Water", names: ["Hydroseal", "Streamlion"], rarity: "Common", locations: {} },
+      { id: 2, element: "Water", names: ["Orcatide", "Hydroslam"], rarity: "Common", locations: {} },
+      { id: 3, element: "Water", names: ["Dark Hydroseal", "Dark Streamlion"], rarity: "Rare", locations: {} },
+      { id: 4, element: "Water", names: ["Aquarion", "Hydronex"], rarity: "Rare", locations: {} },
+      { id: 5, element: "Water", names: ["Hydro", "Rayne"], rarity: "Epic", locations: {} },
+    ];
+    const results = searchMiscrits(normalizeMiscrits(families), "hydro", []);
+    expect(results.slice(0, 2).map((miscrit) => miscrit.name)).toEqual(["Hydro", "Rayne"]);
   });
 });

@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { Miscrit } from "@/types/miscrit";
-import { formatElements } from "@/lib/miscrits";
+import { formatElements, searchMiscrits } from "@/lib/miscrits";
 import { MiscritSprite } from "./MiscritSprite";
 
 type Props = { miscrits: Miscrit[]; guessedIds: number[]; disabled?: boolean; onGuess: (miscrit: Miscrit) => void };
@@ -14,16 +14,7 @@ export function GuessInput({ miscrits, guessedIds, disabled = false, onGuess }: 
   const inputRef = useRef<HTMLInputElement>(null);
   const optionRefs = useRef(new Map<number, HTMLLIElement>());
   const listId = useId();
-  const normalizedQuery = query.trim().toLowerCase();
-  const matchingFamilyIds = [
-    ...new Set(miscrits
-      .filter((miscrit) => miscrit.evolutionNames.some((name) => name.toLowerCase().includes(normalizedQuery)))
-      .map((miscrit) => miscrit.familyId)),
-  ].slice(0, 3);
-  const familyMatches = new Set(matchingFamilyIds);
-  const available = miscrits
-    .filter((miscrit) => familyMatches.has(miscrit.familyId) && !guessedIds.includes(miscrit.id))
-    .sort((a, b) => matchingFamilyIds.indexOf(a.familyId) - matchingFamilyIds.indexOf(b.familyId) || a.evolutionIndex - b.evolutionIndex);
+  const available = searchMiscrits(miscrits, query, guessedIds);
   const activeItemId = available[active]?.id;
 
   useEffect(() => {
@@ -79,7 +70,7 @@ export function GuessInput({ miscrits, guessedIds, disabled = false, onGuess }: 
               aria-selected={index === active}
               className={index === active ? "active" : ""}
               onMouseDown={(event) => { event.preventDefault(); choose(miscrit); }}
-              onMouseEnter={() => setActive(index)}
+              onMouseMove={() => setActive(index)}
             >
               <span className="suggestion-sprite"><MiscritSprite name={miscrit.name} /></span>
               <span><strong>{miscrit.name}</strong><small>Stage {miscrit.evolutionIndex + 1} of {miscrit.evolutionNames.length} · {formatElements(miscrit.elements)} · {miscrit.rarity}</small></span>

@@ -26,6 +26,40 @@ export function formatElements(elements: string[]): string {
   return elements.join(" / ");
 }
 
+export function searchMiscrits(
+  miscrits: Miscrit[],
+  query: string,
+  guessedIds: readonly number[],
+  familyLimit = 3,
+): Miscrit[] {
+  const normalizedQuery = query.trim().toLowerCase();
+  if (!normalizedQuery) return [];
+
+  const familyRanks = new Map<number, number>();
+  for (const miscrit of miscrits) {
+    const matchingNames = miscrit.evolutionNames
+      .map((name) => name.toLowerCase())
+      .filter((name) => name.includes(normalizedQuery));
+    if (!matchingNames.length) continue;
+    const rank = matchingNames.some((name) => name === normalizedQuery)
+      ? 0
+      : matchingNames.some((name) => name.startsWith(normalizedQuery))
+        ? 1
+        : 2;
+    familyRanks.set(miscrit.familyId, Math.min(familyRanks.get(miscrit.familyId) ?? rank, rank));
+  }
+
+  const matchingFamilyIds = [...familyRanks]
+    .sort((a, b) => a[1] - b[1])
+    .slice(0, familyLimit)
+    .map(([familyId]) => familyId);
+  const guessed = new Set(guessedIds);
+
+  return miscrits
+    .filter((miscrit) => matchingFamilyIds.includes(miscrit.familyId) && !guessed.has(miscrit.id))
+    .sort((a, b) => matchingFamilyIds.indexOf(a.familyId) - matchingFamilyIds.indexOf(b.familyId) || a.evolutionIndex - b.evolutionIndex);
+}
+
 export function normalizeMiscritFamily(value: unknown): Miscrit[] {
   if (!value || typeof value !== "object" || Array.isArray(value)) return [];
   const item = value as UnknownRecord;
