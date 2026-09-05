@@ -45,4 +45,11 @@ describe("daily selection", () => {
     expect(next.id).not.toBe(previous.id);
     expect(dailyIds.has(next.id)).toBe(false);
   });
+  it("walks a seeded shuffle instead of the JSON or ID order", () => {
+    const series = "86de1930-e85c-4229-aec4-697fc149673b";
+    const sequence = data.map((_, round) => selectUnlimitedFromSeed(data, "unblur", series, round, new Set()).id);
+    expect(sequence).not.toEqual(data.map((miscrit) => miscrit.id));
+    expect(new Set(sequence).size).toBe(data.length);
+    expect(data.map((_, round) => selectUnlimitedFromSeed([...data].reverse(), "unblur", series, round, new Set()).id)).toEqual(sequence);
+  });
 });
